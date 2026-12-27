@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Логотип Щёлково</title>
+  <desc id="desc">Стилизованный знак города с силуэтами зданий и рекой.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3c08e"/>
+      <stop offset="1" stop-color="#d9774c"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d4eee2"/>
+      <stop offset="1" stop-color="#8fbeb0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="#17352f" stroke="rgba(255,255,255,.92)" stroke-width="3"/>
+  <path d="M22 86V56l14-10v40M42 86V35h16v51M63 86V50h14v36M82 86V29h15v57M101 86V58l8-6v34" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M16 91c15-8 26-8 40 0s26 8 40 0 17-8 22-6v15H16z" fill="url(#river)"/>
+  <path d="M18 97c15-7 27-7 40 0s27 7 40 0 15-7 20-5" fill="none" stroke="#f5c18f" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="96" cy="24" r="5" fill="url(#bg)"/>
+</svg>

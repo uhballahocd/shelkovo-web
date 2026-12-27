@@ -1,0 +1,12 @@
+{
+  "name": "shchelkovo-city-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Городской портал Щёлково с интерактивной 3D-секцией",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -379,7 +379,7 @@ async function handleApi(req, res, pathname) {
 
                 "Content-Type": "application/json; charset=utf-8",
 
-                "Cache-Control": "no-cache"
+                "Cache-Control": "no-store, max-age=0"
 
             });
 
@@ -653,9 +653,9 @@ async function serveStatic(req, res, pathname) {
 
             "Cache-Control":
 
-                extension === ".html"
+                [".html", ".js", ".json"].includes(extension)
 
-                    ? "no-cache"
+                    ? "no-store, max-age=0"
 
                     : "public, max-age=3600"
 
