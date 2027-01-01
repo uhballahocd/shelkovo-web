@@ -1,4 +1,7 @@
 "use strict";
+
+// Project root is derived from this script URL. Works on GitHub Pages, HTML Preview and local Node.js.
+const SITE_ASSET_BASE = new URL("./", document.currentScript ? document.currentScript.src : document.baseURI).href;
 /* =====================================================
    ДАННЫЕ САЙТА
 ===================================================== */
@@ -107,7 +110,7 @@ function normalizeNode(value) {
 }
 
 function getSiteAssetBase() {
-  return window.__SHCHELKOVO_ASSET_BASE__ || new URL("./", document.baseURI).href;
+  return SITE_ASSET_BASE;
 }
 
 function resolveSiteAsset(value) {

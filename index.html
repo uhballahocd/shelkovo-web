@@ -1,29 +1,35 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#162c2a" />
-    <meta
-      name="description"
-      content="Городской портал Щёлково: история, главные лица, городская жизнь и связь с сообществом."
-    />
-    <title>Щёлково топ</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media = 'all'"
-    />
-    <noscript
-      ><link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    /></noscript>
-    <link rel="icon" type="image/svg+xml" href="image/logo.svg" />
-    <style id="site-boot-critical">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#162c2a">
+  <meta name="description" content="Городской портал Щёлково: история, главные лица, городская жизнь и связь с сообществом.">
+  <title>Щёлково — городской портал</title>
+
+  <!-- HTML Preview добавляет base на raw-файл. Перенаправляем его на опубликованный корень проекта,
+       чтобы CSS, JS, JSON и изображения загружались с одного домена. На GitHub Pages этот блок ничего не меняет. -->
+  <script>
+    (function () {
+      if (location.hostname !== "htmlpreview.github.io") return;
+      var source = (location.search || "") + " " + location.href;
+      var page = /library\.html/i.test(source) ? "library.html" : "index.html";
+      var base = document.querySelector("base");
+      if (!base) {
+        base = document.createElement("base");
+        document.head.insertBefore(base, document.head.firstChild);
+      }
+      base.href = "https://ubhallahocd.github.io/shelkovo-web/" + page;
+    })();
+  </script>
+
+  <link rel="icon" type="image/svg+xml" href="image/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="image" href="image/zakat.jpg">
+  <style id="site-boot-critical">
       html {
         min-height: 100%;
         background: #122723;
@@ -110,94 +116,56 @@
         }
       }
     </style>
-    <script>
-      (function () {
-        const isHtmlPreview = location.hostname === "htmlpreview.github.io";
-        const githubCdnBase =
-          "https://cdn.jsdelivr.net/gh/ubhallahocd/shelkovo-web@main/";
-        const pageBase = new URL("./", location.href).href;
-        const assetBase = isHtmlPreview ? githubCdnBase : pageBase;
-        window.__SHCHELKOVO_ASSET_BASE__ = assetBase;
-        document.documentElement.classList.add("site-booting");
+  <script>
+    document.documentElement.classList.add("site-booting");
+    (function () {
+      var finished = false;
+      var appScriptStarted = false;
 
-        // Предзагружаем крупное фоновое фото первого экрана.
-        const heroPreload = document.createElement("link");
-        heroPreload.rel = "preload";
-        heroPreload.as = "image";
-        heroPreload.href = new URL("image/zakat.jpg", assetBase).href;
-        document.head.appendChild(heroPreload);
+      function finishBoot() {
+        if (finished) return;
+        finished = true;
+        window.setTimeout(function () {
+          document.documentElement.classList.add("site-styles-ready");
+          document.documentElement.classList.remove("site-booting");
+        }, 180);
+      }
 
-        const stylesheetSources = isHtmlPreview
-          ? [
-              new URL("style.css?v=20261231-sheb-chronicle", githubCdnBase)
-                .href,
-              "https://ubhallahocd.github.io/shelkovo-web/style.css?v=20261231-sheb-chronicle",
-            ]
-          : [
-              new URL("style.css?v=20261231-sheb-chronicle", pageBase).href,
-              new URL("style.css?v=20261231-sheb-chronicle", githubCdnBase)
-                .href,
-            ];
+      function loadAppScript() {
+        if (appScriptStarted) return;
+        appScriptStarted = true;
+        var appScript = document.createElement("script");
+        appScript.src = "script.js?v=20270101-assets-fixed";
+        appScript.async = false;
+        appScript.onerror = function () {
+          console.error("Не удалось загрузить script.js. Проверьте публикацию GitHub Pages.");
+        };
+        document.head.appendChild(appScript);
+      }
 
-        const bootStarted = Date.now();
-        let styleIndex = 0;
-        let styleFinished = false;
-        const stylesheet = document.createElement("link");
-        stylesheet.rel = "stylesheet";
-        stylesheet.id = "mainSiteStyles";
+      var stylesheet = document.createElement("link");
+      stylesheet.id = "mainSiteStyles";
+      stylesheet.rel = "stylesheet";
+      stylesheet.href = "style.css?v=20270101-assets-fixed";
+      stylesheet.onload = function () {
+        finishBoot();
+        loadAppScript();
+      };
+      stylesheet.onerror = function () {
+        console.error("Не удалось загрузить style.css. Проверьте публикацию GitHub Pages.");
+        finishBoot();
+        loadAppScript();
+      };
+      document.head.appendChild(stylesheet);
 
-        function finishBoot() {
-          if (styleFinished) return;
-          styleFinished = true;
-          const minimumDisplay = 220;
-          const remaining = Math.max(
-            0,
-            minimumDisplay - (Date.now() - bootStarted),
-          );
-          window.setTimeout(function () {
-            document.documentElement.classList.add("site-styles-ready");
-            document.documentElement.classList.remove("site-booting");
-          }, remaining);
-        }
-
-        function tryStylesheet() {
-          if (styleIndex >= stylesheetSources.length) {
-            finishBoot();
-            return;
-          }
-          stylesheet.href = stylesheetSources[styleIndex++];
-        }
-        stylesheet.onload = finishBoot;
-        stylesheet.onerror = tryStylesheet;
-        document.head.appendChild(stylesheet);
-        tryStylesheet();
-        window.setTimeout(finishBoot, 10000);
-
-        // В HTML Preview ресурсы нужно брать из репозитория, а не с домена предпросмотра.
-        const scriptSources = isHtmlPreview
-          ? [
-              new URL("script.js?v=20261231-sheb-chronicle", githubCdnBase)
-                .href,
-              "https://ubhallahocd.github.io/shelkovo-web/script.js?v=20261231-sheb-chronicle",
-            ]
-          : [
-              new URL("script.js?v=20261231-sheb-chronicle", pageBase).href,
-              new URL("script.js?v=20261231-sheb-chronicle", githubCdnBase)
-                .href,
-            ];
-        let scriptIndex = 0;
-        function tryScript() {
-          if (scriptIndex >= scriptSources.length) return;
-          const appScript = document.createElement("script");
-          appScript.src = scriptSources[scriptIndex++];
-          appScript.async = false;
-          appScript.onerror = tryScript;
-          document.head.appendChild(appScript);
-        }
-        tryScript();
-      })();
-    </script>
-  </head>
+      // Не оставляем загрузочный экран навсегда при сетевой ошибке.
+      window.setTimeout(function () {
+        finishBoot();
+        loadAppScript();
+      }, 8000);
+    })();
+  </script>
+</head>
   <body>
     <div
       id="siteBootScreen"

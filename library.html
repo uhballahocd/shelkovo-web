@@ -6,13 +6,26 @@
   <meta name="theme-color" content="#241a13">
   <meta name="description" content="ЩЭБ — Щёлковская Электронная Библиотека. Архив сказаний, рукописей и произведений Щёлково.">
   <title>ЩЭБ — Щёлковская Электронная Библиотека</title>
+  <script>
+    (function () {
+      if (location.hostname !== "htmlpreview.github.io") return;
+      var source = (location.search || "") + " " + location.href;
+      var page = /library\.html/i.test(source) ? "library.html" : "index.html";
+      var base = document.querySelector("base");
+      if (!base) {
+        base = document.createElement("base");
+        document.head.insertBefore(base, document.head.firstChild);
+      }
+      base.href = "https://ubhallahocd.github.io/shelkovo-web/" + page;
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="image/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="library.css">
-  <script defer src="library.js"></script>
+  <link rel="stylesheet" href="library.css?v=20270101-assets-fixed">
+  <script defer src="library.js?v=20270101-assets-fixed"></script>
 </head>
 <body class="library-page">
   <a class="library-skip" href="#library-main">Перейти к содержимому</a>

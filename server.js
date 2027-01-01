@@ -73,6 +73,8 @@ const MIME_TYPES = {
 
     ".jpeg": "image/jpeg",
 
+    ".jpe": "image/jpeg",
+
     ".png": "image/png",
 
     ".webp": "image/webp",
