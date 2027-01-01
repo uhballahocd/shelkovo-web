@@ -16,6 +16,7 @@
     document.querySelectorAll('img[src]').forEach((image) => {
       const src = image.getAttribute("src") || "";
       if (src && !/^(?:[a-z][a-z0-9+.-]*:|\/|#|data:)/i.test(src)) {
+        image.crossOrigin = "anonymous";
         image.src = asset(src);
       }
     });
@@ -120,6 +121,7 @@
     button.setAttribute("aria-label", `Открыть карточку книги ${book.number}: ${book.title}`);
 
     const image = document.createElement("img");
+    image.crossOrigin = "anonymous";
     image.src = asset(book.cover);
     image.alt = "";
     image.loading = "lazy";
@@ -203,6 +205,7 @@
     const flight = document.createElement("div");
     flight.className = `book-flight${returning ? " is-returning" : ""}`;
     const img = document.createElement("img");
+    img.crossOrigin = "anonymous";
     img.src = asset(book.cover);
     img.alt = "";
     flight.append(img);
@@ -269,6 +272,7 @@
     reading.style.display = "none";
     $("#detailTitle").textContent = book.title;
     $("#readingTitle").textContent = book.title;
+    $("#detailCoverImage").crossOrigin = "anonymous";
     $("#detailCoverImage").src = asset(book.cover);
     $("#detailCoverImage").alt = `Обложка: ${book.title}`;
     $("#detailAnnotation").textContent = book.annotation;
@@ -303,6 +307,7 @@
         figure.className = "book-page-illustration";
         const image = document.createElement("img");
         image.className = "book-page-image";
+        image.crossOrigin = "anonymous";
         image.src = asset(item.src);
         image.alt = item.alt || "Иллюстрация к произведению";
         image.loading = "lazy";

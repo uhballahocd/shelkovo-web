@@ -106,6 +106,7 @@ function resolveStaticImagePaths() {
   $$('img[src]').forEach((image) => {
     const source = image.getAttribute("src") || "";
     if (/^(?:image\/|\.\/image\/)/i.test(source)) {
+      image.crossOrigin = "anonymous";
       image.src = resolveSiteAsset(source.replace(/^\.\//, ""));
     }
   });

@@ -6,47 +6,171 @@
   <meta name="theme-color" content="#241a13">
   <meta name="description" content="ЩЭБ — Щёлковская Электронная Библиотека. Архив сказаний, рукописей и произведений Щёлково.">
   <title>ЩЭБ — Щёлковская Электронная Библиотека</title>
+<script>
+  (function () {
+    "use strict";
+    var isPreview = location.hostname === "htmlpreview.github.io";
+    var CDN_ROOTS = [
+      "https://cdn.jsdelivr.net/gh/ubhallahocd/shelkovo-web@main/",
+      "https://fastly.jsdelivr.net/gh/ubhallahocd/shelkovo-web@main/",
+      "https://raw.githack.com/ubhallahocd/shelkovo-web/main/"
+    ];
+    var localRoot = new URL("./", location.href).href;
+    // HTML Preview is a separate origin. Serve project assets from a CDN with
+    // correct CSS/JS/image MIME types instead of requesting the Pages site
+    // cross-origin from inside the preview frame.
+    var roots = isPreview ? CDN_ROOTS.slice() : [localRoot].concat(CDN_ROOTS);
+    var selectedRootIndex = 0;
+    var fileName = "library.html";
+    var base = document.querySelector("base");
+    if (!base) {
+      base = document.createElement("base");
+      document.head.insertBefore(base, document.head.firstChild);
+    }
+
+    function setAssetRoot(index) {
+      selectedRootIndex = Math.max(0, Math.min(index, roots.length - 1));
+      var assetRoot = roots[selectedRootIndex];
+      window.SHELKOVO_ASSET_ROOT = assetRoot;
+      window.SHELKOVO_ASSET_ROOTS = roots.slice(selectedRootIndex);
+      window.SHELKOVO_IS_PREVIEW = isPreview;
+      base.href = assetRoot + fileName;
+      var icon = document.querySelector('link[rel="icon"]');
+      if (icon) icon.href = assetRoot + "image/logo.svg?v=20270102-preview-assets-fix-1";
+      if (fileName === "index.html") {
+        document.documentElement.style.setProperty(
+          "--city-photo",
+          'url("' + assetRoot + "image/zakat.jpg?v=20270102-preview-assets-fix-1)"
+        );
+        var preload = document.querySelector('link[data-city-preload]');
+        if (!preload) {
+          preload = document.createElement("link");
+          preload.rel = "preload";
+          preload.as = "image";
+          preload.setAttribute("data-city-preload", "true");
+          document.head.appendChild(preload);
+        }
+        preload.href = assetRoot + "image/zakat.jpg?v=20270102-preview-assets-fix-1";
+      } else {
+        document.documentElement.style.setProperty(
+          "--library-hero-photo",
+          'url("' + assetRoot + "image/BackLibrary.jpg?v=20270102-preview-assets-fix-1)"
+        );
+      }
+    }
+
+    function previewPageUrl(file) {
+      return "https://htmlpreview.github.io/?https://raw.githubusercontent.com/ubhallahocd/shelkovo-web/main/" + file;
+    }
+
+    function rewriteNavigationLinks() {
+      document.querySelectorAll("a[href]").forEach(function (link) {
+        var href = link.getAttribute("href") || "";
+        if (href.charAt(0) === "#") {
+          // Keep in-page navigation inside the HTML Preview document; <base>
+          // is intentionally pointed at the asset CDN for images and scripts.
+          link.setAttribute("href", location.href.split("#")[0] + href);
+          return;
+        }
+        var match = href.match(/^(?:\.\/)?(index|library)\.html(#[^#]*)?$/i);
+        if (match) {
+          var targetFile = match[1].toLowerCase() + ".html";
+          var destination = isPreview
+            ? previewPageUrl(targetFile)
+            : new URL(targetFile, localRoot).href;
+          link.setAttribute("href", destination + (match[2] || ""));
+        }
+      });
+    }
+
+    window.SHELKOVO_SET_ASSET_ROOT = function (index) {
+      setAssetRoot(index);
+    };
+    window.SHELKOVO_GET_ASSET_ROOTS = function () {
+      return roots.slice();
+    };
+    window.SHELKOVO_PREVIEW_PAGE_URL = previewPageUrl;
+    window.SHELKOVO_REWRITE_NAVIGATION = rewriteNavigationLinks;
+
+    setAssetRoot(0);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", rewriteNavigationLinks, { once: true });
+    } else {
+      rewriteNavigationLinks();
+    }
+  })();
+</script>
   <script>
     (function () {
-      var isPreview = location.hostname === "htmlpreview.github.io";
-      // HTML Preview подгружает только HTML с raw GitHub. Все реальные ресурсы
-      // берём с GitHub Pages (правильные MIME-типы для CSS/JS) либо с локального сервера.
-      var pageRoot = isPreview
-        ? "https://ubhallahocd.github.io/shelkovo-web/"
-        : new URL("./", location.href).href;
-      var assetRoot = pageRoot;
-      window.SHELKOVO_ASSET_ROOT = assetRoot;
-      window.SHELKOVO_PAGE_ROOT = pageRoot;
-      var base = document.querySelector("base");
-      if (!base) {
-        base = document.createElement("base");
-        document.head.insertBefore(base, document.head.firstChild);
-      }
-      base.href = pageRoot + "library.html";
-      document.documentElement.style.setProperty(
-        "--library-hero-photo",
-        'url("' + assetRoot + 'image/BackLibrary.jpg?v=20270101-assets-relinked-4")'
-      );
-      var css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = pageRoot + "library.css?v=20270101-assets-relinked-4";
-      document.head.appendChild(css);
+      "use strict";
+      var roots = window.SHELKOVO_GET_ASSET_ROOTS ? window.SHELKOVO_GET_ASSET_ROOTS() : [new URL("./", location.href).href];
+      var version = "20270102-preview-assets-fix-1";
+      var cssIndex = 0;
+      var selectedIndex = 0;
+      var cssReady = false;
+      var domReady = document.readyState !== "loading";
+      var scriptStarted = false;
+
       function loadLibraryScript() {
-        if (window.__SHELB_LIBRARY_SCRIPT_STARTED) return;
-        window.__SHELB_LIBRARY_SCRIPT_STARTED = true;
-        var app = document.createElement("script");
-        app.src = assetRoot + "library.js?v=20270101-assets-relinked-4";
-        app.async = false;
-        app.onerror = function () {
-          console.error("Не удалось загрузить library.js:", app.src);
+        if (!cssReady || !domReady || scriptStarted) return;
+        scriptStarted = true;
+        var scriptIndex = selectedIndex;
+        tryScript();
+        function tryScript() {
+          if (scriptIndex >= roots.length) {
+            console.error("Не удалось загрузить library.js ни с одного доступного источника.");
+            return;
+          }
+          var thisIndex = scriptIndex++;
+          if (window.SHELKOVO_SET_ASSET_ROOT) window.SHELKOVO_SET_ASSET_ROOT(thisIndex);
+          var app = document.createElement("script");
+          app.src = roots[thisIndex] + "library.js?v=" + version;
+          app.async = false;
+          app.crossOrigin = "anonymous";
+          app.onerror = function () {
+            console.warn("Не удалось загрузить library.js, пробуем резервный источник:", app.src);
+            app.remove();
+            tryScript();
+          };
+          document.body.appendChild(app);
+        }
+      }
+
+      function tryStylesheet() {
+        if (cssIndex >= roots.length) {
+          console.error("Не удалось загрузить library.css ни с одного доступного источника.");
+          cssReady = true;
+          selectedIndex = Math.max(0, roots.length - 1);
+          loadLibraryScript();
+          return;
+        }
+        var thisIndex = cssIndex++;
+        if (window.SHELKOVO_SET_ASSET_ROOT) window.SHELKOVO_SET_ASSET_ROOT(thisIndex);
+        var css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.crossOrigin = "anonymous";
+        css.href = roots[thisIndex] + "library.css?v=" + version;
+        css.onload = function () {
+          selectedIndex = thisIndex;
+          cssReady = true;
+          if (window.SHELKOVO_REWRITE_NAVIGATION) window.SHELKOVO_REWRITE_NAVIGATION();
+          loadLibraryScript();
         };
-        document.body.appendChild(app);
+        css.onerror = function () {
+          console.warn("Не удалось загрузить library.css, пробуем резервный источник:", css.href);
+          css.remove();
+          tryStylesheet();
+        };
+        document.head.appendChild(css);
       }
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", loadLibraryScript, { once: true });
-      } else {
+
+      document.addEventListener("DOMContentLoaded", function () {
+        domReady = true;
+        if (window.SHELKOVO_REWRITE_NAVIGATION) window.SHELKOVO_REWRITE_NAVIGATION();
         loadLibraryScript();
-      }
+      }, { once: true });
+
+      tryStylesheet();
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="image/logo.svg">

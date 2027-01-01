@@ -59,3 +59,8 @@
 - Для GitHub Pages используется один адрес проекта: `https://ubhallahocd.github.io/shelkovo-web/`.
 - При просмотре через `htmlpreview.github.io` ранний bootstrap направляет `<base>` на соответствующую страницу GitHub Pages, чтобы ресурсы не запрашивались с домена предпросмотра.
 - Для локального запуска используется `npm start` и `http://127.0.0.1:3000`.
+
+
+## Загрузка ресурсов и HTML Preview
+
+На GitHub Pages ресурсы загружаются с корня сайта. В htmlpreview.github.io CSS, JS, JSON и изображения загружаются через jsDelivr (с резервным CDN), чтобы избежать блокировки cross-origin ответов. Внутренние ссылки в режиме HTML Preview остаются внутри предпросмотра.

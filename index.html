@@ -7,35 +7,100 @@
   <meta name="description" content="Городской портал Щёлково: история, главные лица, городская жизнь и связь с сообществом.">
   <title>Щёлково — городской портал</title>
 
-  <!-- Единый корень ресурсов для GitHub Pages, локального сервера и HTML Preview. -->
-  <script>
-    (function () {
-      var isPreview = location.hostname === "htmlpreview.github.io";
-      // HTML Preview подгружает только HTML с raw GitHub. Все реальные ресурсы
-      // берём с GitHub Pages (правильные MIME-типы для CSS/JS) либо с локального сервера.
-      var pageRoot = isPreview
-        ? "https://ubhallahocd.github.io/shelkovo-web/"
-        : new URL("./", location.href).href;
-      var assetRoot = pageRoot;
+<script>
+  (function () {
+    "use strict";
+    var isPreview = location.hostname === "htmlpreview.github.io";
+    var CDN_ROOTS = [
+      "https://cdn.jsdelivr.net/gh/ubhallahocd/shelkovo-web@main/",
+      "https://fastly.jsdelivr.net/gh/ubhallahocd/shelkovo-web@main/",
+      "https://raw.githack.com/ubhallahocd/shelkovo-web/main/"
+    ];
+    var localRoot = new URL("./", location.href).href;
+    // HTML Preview is a separate origin. Serve project assets from a CDN with
+    // correct CSS/JS/image MIME types instead of requesting the Pages site
+    // cross-origin from inside the preview frame.
+    var roots = isPreview ? CDN_ROOTS.slice() : [localRoot].concat(CDN_ROOTS);
+    var selectedRootIndex = 0;
+    var fileName = "index.html";
+    var base = document.querySelector("base");
+    if (!base) {
+      base = document.createElement("base");
+      document.head.insertBefore(base, document.head.firstChild);
+    }
+
+    function setAssetRoot(index) {
+      selectedRootIndex = Math.max(0, Math.min(index, roots.length - 1));
+      var assetRoot = roots[selectedRootIndex];
       window.SHELKOVO_ASSET_ROOT = assetRoot;
-      window.SHELKOVO_PAGE_ROOT = pageRoot;
-      var base = document.querySelector("base");
-      if (!base) {
-        base = document.createElement("base");
-        document.head.insertBefore(base, document.head.firstChild);
+      window.SHELKOVO_ASSET_ROOTS = roots.slice(selectedRootIndex);
+      window.SHELKOVO_IS_PREVIEW = isPreview;
+      base.href = assetRoot + fileName;
+      var icon = document.querySelector('link[rel="icon"]');
+      if (icon) icon.href = assetRoot + "image/logo.svg?v=20270102-preview-assets-fix-1";
+      if (fileName === "index.html") {
+        document.documentElement.style.setProperty(
+          "--city-photo",
+          'url("' + assetRoot + "image/zakat.jpg?v=20270102-preview-assets-fix-1)"
+        );
+        var preload = document.querySelector('link[data-city-preload]');
+        if (!preload) {
+          preload = document.createElement("link");
+          preload.rel = "preload";
+          preload.as = "image";
+          preload.setAttribute("data-city-preload", "true");
+          document.head.appendChild(preload);
+        }
+        preload.href = assetRoot + "image/zakat.jpg?v=20270102-preview-assets-fix-1";
+      } else {
+        document.documentElement.style.setProperty(
+          "--library-hero-photo",
+          'url("' + assetRoot + "image/BackLibrary.jpg?v=20270102-preview-assets-fix-1)"
+        );
       }
-      base.href = pageRoot + "index.html";
-      document.documentElement.style.setProperty(
-        "--city-photo",
-        'url("' + assetRoot + 'image/zakat.jpg?v=20270101-assets-relinked-4")'
-      );
-      var heroPreload = document.createElement("link");
-      heroPreload.rel = "preload";
-      heroPreload.as = "image";
-      heroPreload.href = assetRoot + "image/zakat.jpg?v=20270101-assets-relinked-4";
-      document.head.appendChild(heroPreload);
-    })();
-  </script>
+    }
+
+    function previewPageUrl(file) {
+      return "https://htmlpreview.github.io/?https://raw.githubusercontent.com/ubhallahocd/shelkovo-web/main/" + file;
+    }
+
+    function rewriteNavigationLinks() {
+      document.querySelectorAll("a[href]").forEach(function (link) {
+        var href = link.getAttribute("href") || "";
+        if (href.charAt(0) === "#") {
+          // Keep in-page navigation inside the HTML Preview document; <base>
+          // is intentionally pointed at the asset CDN for images and scripts.
+          link.setAttribute("href", location.href.split("#")[0] + href);
+          return;
+        }
+        var match = href.match(/^(?:\.\/)?(index|library)\.html(#[^#]*)?$/i);
+        if (match) {
+          var targetFile = match[1].toLowerCase() + ".html";
+          var destination = isPreview
+            ? previewPageUrl(targetFile)
+            : new URL(targetFile, localRoot).href;
+          link.setAttribute("href", destination + (match[2] || ""));
+        }
+      });
+    }
+
+    window.SHELKOVO_SET_ASSET_ROOT = function (index) {
+      setAssetRoot(index);
+    };
+    window.SHELKOVO_GET_ASSET_ROOTS = function () {
+      return roots.slice();
+    };
+    window.SHELKOVO_PREVIEW_PAGE_URL = previewPageUrl;
+    window.SHELKOVO_REWRITE_NAVIGATION = rewriteNavigationLinks;
+
+    setAssetRoot(0);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", rewriteNavigationLinks, { once: true });
+    } else {
+      rewriteNavigationLinks();
+    }
+  })();
+</script>
 
   <link rel="icon" type="image/svg+xml" href="image/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,9 +197,12 @@
   <script>
     document.documentElement.classList.add("site-booting");
     (function () {
-      var assetRoot = window.SHELKOVO_ASSET_ROOT || new URL("./", location.href).href;
+      var roots = window.SHELKOVO_GET_ASSET_ROOTS ? window.SHELKOVO_GET_ASSET_ROOTS() : [new URL("./", location.href).href];
+      var version = "20270102-preview-assets-fix-1";
+      var rootIndex = 0;
       var finished = false;
-      var appScriptStarted = false;
+      var scriptIndex = 0;
+      var scriptStarted = false;
 
       function finishBoot() {
         if (finished) return;
@@ -142,42 +210,71 @@
         window.setTimeout(function () {
           document.documentElement.classList.add("site-styles-ready");
           document.documentElement.classList.remove("site-booting");
-        }, 120);
+        }, 100);
       }
 
-      function loadAppScript() {
-        if (appScriptStarted) return;
-        appScriptStarted = true;
-        var appScript = document.createElement("script");
-        appScript.src = assetRoot + "script.js?v=20270101-assets-relinked-4";
-        appScript.async = false;
-        appScript.onerror = function () {
-          console.error("Не удалось загрузить script.js:", appScript.src);
+      function loadScript() {
+        if (scriptStarted) return;
+        scriptStarted = true;
+        scriptIndex = rootIndex;
+        tryScript();
+      }
+
+      function tryScript() {
+        if (scriptIndex >= roots.length) {
+          console.error("Не удалось загрузить script.js ни с одного доступного источника.");
           var fallback = document.getElementById("eggStaticFallback");
           if (fallback) fallback.hidden = false;
+          return;
+        }
+        var thisIndex = scriptIndex++;
+        if (window.SHELKOVO_SET_ASSET_ROOT) window.SHELKOVO_SET_ASSET_ROOT(thisIndex);
+        var thisRoot = roots[thisIndex];
+        var appScript = document.createElement("script");
+        appScript.src = thisRoot + "script.js?v=" + version;
+        appScript.async = false;
+        appScript.crossOrigin = "anonymous";
+        appScript.onerror = function () {
+          console.error("Не удалось загрузить script.js:", appScript.src);
+          tryScript();
         };
         document.head.appendChild(appScript);
       }
 
-      var stylesheet = document.createElement("link");
-      stylesheet.id = "mainSiteStyles";
-      stylesheet.rel = "stylesheet";
-      stylesheet.href = (window.SHELKOVO_PAGE_ROOT || assetRoot) + "style.css?v=20270101-assets-relinked-4";
-      stylesheet.onload = function () {
-        finishBoot();
-        loadAppScript();
-      };
-      stylesheet.onerror = function () {
-        console.error("Не удалось загрузить style.css:", stylesheet.href);
-        finishBoot();
-        loadAppScript();
-      };
-      document.head.appendChild(stylesheet);
+      function tryStylesheet() {
+        if (rootIndex >= roots.length) {
+          console.error("Не удалось загрузить style.css ни с одного доступного источника.");
+          finishBoot();
+          loadScript();
+          return;
+        }
+        var thisIndex = rootIndex++;
+        var thisRoot = roots[thisIndex];
+        if (window.SHELKOVO_SET_ASSET_ROOT) window.SHELKOVO_SET_ASSET_ROOT(thisIndex);
+        var stylesheet = document.createElement("link");
+        stylesheet.id = "mainSiteStyles";
+        stylesheet.rel = "stylesheet";
+        stylesheet.crossOrigin = "anonymous";
+        stylesheet.href = thisRoot + "style.css?v=" + version;
+        stylesheet.onload = function () {
+          finishBoot();
+          rootIndex = thisIndex;
+          loadScript();
+        };
+        stylesheet.onerror = function () {
+          console.warn("Не удалось загрузить style.css, пробуем резервный источник:", stylesheet.href);
+          stylesheet.remove();
+          rootIndex = thisIndex + 1;
+          tryStylesheet();
+        };
+        document.head.appendChild(stylesheet);
+      }
 
+      tryStylesheet();
       window.setTimeout(function () {
         finishBoot();
-        loadAppScript();
-      }, 4500);
+        loadScript();
+      }, 7000);
     })();
   </script>
 </head>
