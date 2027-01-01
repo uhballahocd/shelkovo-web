@@ -1,15 +1,26 @@
 "use strict";
 
 (() => {
-  // document.baseURI is set to the project root on GitHub Pages and is normalized
-  // for htmlpreview.github.io by the small bootstrap in library.html.
-  const ASSET_BASE = new URL("./", document.baseURI || location.href).href;
-  const ASSET_VERSION = "20270101-assets-fixed";
+  // Project asset root is supplied by the page bootstrap; this avoids HTML Preview base-URL quirks.
+  const ASSET_BASE = window.SHELKOVO_ASSET_ROOT || new URL("./", document.currentScript ? document.currentScript.src : location.href).href;
+  const ASSET_VERSION = "20270101-assets-relinked-4";
   const asset = (path) => {
     const url = new URL(String(path).replace(/^\.\//, ""), ASSET_BASE);
     url.searchParams.set("v", ASSET_VERSION);
     return url.href;
   };
+
+  // Статические иллюстрации страницы также привязываем к корню репозитория,
+  // а не к base href, который может добавлять HTML Preview.
+  function resolveStaticImages() {
+    document.querySelectorAll('img[src]').forEach((image) => {
+      const src = image.getAttribute("src") || "";
+      if (src && !/^(?:[a-z][a-z0-9+.-]*:|\/|#|data:)/i.test(src)) {
+        image.src = asset(src);
+      }
+    });
+  }
+  resolveStaticImages();
 
   const BOOKS = [
     { number: 1, title: "Михаил Конорев и 4 боба угадай где.", cover: "image/Tales/Tale1.jpg", year: 2025, hasText: true,

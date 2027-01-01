@@ -8,15 +8,45 @@
   <title>ЩЭБ — Щёлковская Электронная Библиотека</title>
   <script>
     (function () {
-      if (location.hostname !== "htmlpreview.github.io") return;
-      var source = (location.search || "") + " " + location.href;
-      var page = /library\.html/i.test(source) ? "library.html" : "index.html";
+      var isPreview = location.hostname === "htmlpreview.github.io";
+      // HTML Preview подгружает только HTML с raw GitHub. Все реальные ресурсы
+      // берём с GitHub Pages (правильные MIME-типы для CSS/JS) либо с локального сервера.
+      var pageRoot = isPreview
+        ? "https://ubhallahocd.github.io/shelkovo-web/"
+        : new URL("./", location.href).href;
+      var assetRoot = pageRoot;
+      window.SHELKOVO_ASSET_ROOT = assetRoot;
+      window.SHELKOVO_PAGE_ROOT = pageRoot;
       var base = document.querySelector("base");
       if (!base) {
         base = document.createElement("base");
         document.head.insertBefore(base, document.head.firstChild);
       }
-      base.href = "https://ubhallahocd.github.io/shelkovo-web/" + page;
+      base.href = pageRoot + "library.html";
+      document.documentElement.style.setProperty(
+        "--library-hero-photo",
+        'url("' + assetRoot + 'image/BackLibrary.jpg?v=20270101-assets-relinked-4")'
+      );
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = pageRoot + "library.css?v=20270101-assets-relinked-4";
+      document.head.appendChild(css);
+      function loadLibraryScript() {
+        if (window.__SHELB_LIBRARY_SCRIPT_STARTED) return;
+        window.__SHELB_LIBRARY_SCRIPT_STARTED = true;
+        var app = document.createElement("script");
+        app.src = assetRoot + "library.js?v=20270101-assets-relinked-4";
+        app.async = false;
+        app.onerror = function () {
+          console.error("Не удалось загрузить library.js:", app.src);
+        };
+        document.body.appendChild(app);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", loadLibraryScript, { once: true });
+      } else {
+        loadLibraryScript();
+      }
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="image/logo.svg">
@@ -24,8 +54,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="library.css?v=20270101-assets-fixed">
-  <script defer src="library.js?v=20270101-assets-fixed"></script>
 </head>
 <body class="library-page">
   <a class="library-skip" href="#library-main">Перейти к содержимому</a>
@@ -88,7 +116,7 @@
       </div>
       <div class="shelf-wood"><span></span></div>
       <div class="shelf-controls-bottom">
-        <p id="shelfHint">Одиннадцать рукописей доступны для чтения. Второй том ожидает поступления полного текста.</p>
+        <p id="shelfHint">В каталоге собраны двенадцать произведений ЩЭБ. Выберите книгу, чтобы ознакомиться с аннотацией и открыть читальный зал.</p>
         <div class="shelf-dots" id="shelfDots" aria-label="Положение полки"></div>
       </div>
     </section>

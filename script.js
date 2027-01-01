@@ -1,77 +1,47 @@
 "use strict";
 
 // Project root is derived from this script URL. Works on GitHub Pages, HTML Preview and local Node.js.
-const SITE_ASSET_BASE = new URL("./", document.currentScript ? document.currentScript.src : document.baseURI).href;
+const SITE_ASSET_BASE = window.SHELKOVO_ASSET_ROOT || new URL("./", document.currentScript ? document.currentScript.src : window.location.href).href;
+const SITE_ASSET_VERSION = "20270101-assets-relinked-4";
 /* =====================================================
    ДАННЫЕ САЙТА
 ===================================================== */
 const FALLBACK_DATA = {
   advantages: [
-    {
-      icon: "✳",
-      title: "История рядом",
-      text: "Память о ремёслах, фабриках и людях, которые создавали город.",
-    },
-    {
-      icon: "〰",
-      title: "Природа и Клязьма",
-      text: "Река и радиоактивные отходы добавляют городу воздуха и лучевую болезнь.",
-    },
-    {
-      icon: "⌂",
-      title: "Городская среда",
-      text: "Повседневная жизнь, офисы альфа банка и разбитые дороги.",
-    },
-    {
-      icon: "✦",
-      title: "Люди и энергия",
-      text: "Сообщество, инициативы и собственные городские группировки.",
-    },
-  ],
+  {
+    "icon": "✳",
+    "title": "История рядом",
+    "text": "Память о ремёслах, фабриках и людях, которые создавали город."
+  },
+  {
+    "icon": "〰",
+    "title": "Природа и Клязьма",
+    "text": "Река и зелёные пространства добавляют городу воздуха и спокойствия."
+  },
+  {
+    "icon": "⌂",
+    "title": "Городская среда",
+    "text": "Повседневная жизнь, городские маршруты и места встреч."
+  },
+  {
+    "icon": "✦",
+    "title": "Люди и энергия",
+    "text": "Сообщество, инициативы и собственные городские традиции."
+  }
+],
   leaders: [
-    {
-      name: "Михаил Конорев",
-      role: "Папа сани",
-      description: "Альфа банк СПАСИБО. Филантроп и мультимиллиардер",
-      image: "image/hero1.jpg",
-    },
-    {
-      name: "Евгений Исаев",
-      role: "Президент в отставке",
-      description: "Второй отец Щёлково, возродил культ бытия",
-      image: "image/hero2.jpg",
-    },
-    {
-      name: "Арсений Цаплев",
-      role: "Прапрапрапрадед Исаева",
-      description: "Ярый затейник прямиком из Санкт-Петербурга",
-      image: "image/hero3.jpg",
-    },
-    {
-      name: "Валерий Калугин",
-      role: "Местный киллер",
-      description: "Производит обмен личкой с сестрой вне закона",
-      image: "image/hero4.jpg",
-    },
-    {
-      name: "Евгений Рустамов",
-      role: "Двоюродный брат Исаева с казвкза",
-      description: "Антипод Исаеву, живет опасной жизнью",
-      image: "image/hero5.jpg",
-    },
-    {
-      name: "Репетитор",
-      role: "Учитель Алабуга Политех",
-      description: "Один из известных репетиторов с кафедры ФРЧ",
-      image: "image/hero6.jpg",
-    },
+    { name: "Михаил Конорев", role: "Папа сани", description: "Альфа банк СПАСИБО. Филантроп и мультимиллиардер.", image: "hero1.jpg" },
+    { name: "Евгений Исаев", role: "Президент в отставке", description: "Второй отец Щёлково, возродил культ бытия", image: "hero2.jpg" },
+    { name: "Арсений Цаплев", role: "Прапрапрапрадед Исаева", description: "Ярый затейник прямиком из Санкт-Петербурга", image: "hero3.jpg" },
+    { name: "Валерий Калугин", role: "Местный киллер", description: "Производит обмен личкой с сестрой вне закона", image: "hero4.jpg" },
+    { name: "Евгений Рустамов", role: "Двоюродный брат Исаева с казвказа", description: "Антипод Исаеву, живет опасной жизнью", image: "hero5.jpg" },
+    { name: "Репетитор", role: "Учитель Алабуга Политех", description: "Один из известных репетиторов с кафедры ФРЧ", image: "hero6.jpg" },
   ],
   president: {
-    name: "",
-    description:
-      "Лидер, МСМК(wrpf), чемпион Мира и Европы, PRO армрестлер. Находится на первом своем сроке, за социализм и равноправие в стране.",
-    image: "image/president.jpg",
-  },
+  "name": "Легенда Щёлкова",
+  "description": "Лидер, МСМК(wrpf), чемпион Мира и Европы, PRO армрестлер. Находится на первом своем сроке, за социализм и равноправие в стране.",
+  "image": "president.jpg"
+},
 };
 
 /* =====================================================
@@ -118,7 +88,9 @@ function resolveSiteAsset(value) {
   const path = value.trim();
   if (!path) return path;
   if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(path)) return path;
-  return new URL(path.replace(/^\.\//, ""), getSiteAssetBase()).href;
+  const url = new URL(path.replace(/^\.\//, ""), getSiteAssetBase());
+  url.searchParams.set("v", SITE_ASSET_VERSION);
+  return url.href;
 }
 
 function fixImagePath(value) {
@@ -156,13 +128,13 @@ function normalizeSiteData(raw) {
 
 async function loadSiteData() {
   const candidates = [
-    new URL("api/site-data", document.baseURI).href,
+    new URL("api/site-data", getSiteAssetBase()).href,
     new URL("data/site-data.json", getSiteAssetBase()).href,
     new URL("site-data.json", getSiteAssetBase()).href,
   ];
   for (const candidate of candidates) {
     try {
-      const url = new URL(candidate, document.baseURI);
+      const url = new URL(candidate, getSiteAssetBase());
       const response = await fetch(url, {
         cache: "no-store",
         headers: { Accept: "application/json" },
@@ -630,7 +602,7 @@ function setupFeedbackForm() {
     }
     showFormStatus("Проверяем соединение…");
     try {
-      const response = await fetch(new URL("api/feedback", document.baseURI), {
+      const response = await fetch(new URL("api/feedback", getSiteAssetBase()), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -904,7 +876,7 @@ async function setupEggExperience() {
       /(?:^|\/)script\.js(?:\?|$)/i.test(item.getAttribute("src") || "")
     );
     if (scriptElement?.src) return new URL(".", scriptElement.src);
-    return new URL("./", document.baseURI || window.location.href);
+    return new URL(getSiteAssetBase());
   }
 
   const projectBaseUrl = getProjectBaseUrl();
@@ -1034,7 +1006,8 @@ async function setupEggExperience() {
       if (previous.map) previous.map.dispose();
       previous.dispose();
     }
-    if (fallback) fallback.hidden = true;
+    // Do not hide the visible photo fallback here. Hide it only after the
+    // renderer has successfully drawn at least one frame with this texture.
     setStatus(message);
   }
 
@@ -1371,6 +1344,7 @@ async function setupEggExperience() {
   }
 
   let previousFrameTime = 0;
+  let firstTexturedFramePresented = false;
   function animate(frameTime) {
     window.requestAnimationFrame(animate);
     const delta = previousFrameTime
@@ -1397,6 +1371,10 @@ async function setupEggExperience() {
 
     if (inView && document.visibilityState === "visible") {
       renderer.render(scene, camera);
+      if (!firstTexturedFramePresented && egg.material && egg.material.map) {
+        firstTexturedFramePresented = true;
+        if (fallback) fallback.hidden = true;
+      }
     }
   }
 

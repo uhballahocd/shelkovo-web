@@ -38,7 +38,7 @@ img { display: block; max-width: 100%; }
 .library-monogram { display: grid; width: 43px; height: 43px; place-items: center; border: 1px solid rgba(198,154,94,.65); border-radius: 50%; color: #e5bd85; font: 700 15px var(--lib-serif); letter-spacing: .04em; }
 
 /* Hero */
-.library-hero { position: relative; min-height: min(680px, 78svh); min-height: max(540px, 68svh); display: flex; align-items: center; overflow: hidden; color: var(--lib-paper-light); background: #291d14 url("image/BackLibrary.jpg") center 48% / cover no-repeat; }
+.library-hero { position: relative; min-height: min(680px, 78svh); min-height: max(540px, 68svh); display: flex; align-items: center; overflow: hidden; color: var(--lib-paper-light); background: #291d14 var(--library-hero-photo, url("image/BackLibrary.jpg")) center 48% / cover no-repeat; }
 .library-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(24,16,11,.84), rgba(31,20,13,.63) 48%, rgba(32,21,14,.18)), linear-gradient(0deg, rgba(25,16,11,.56), transparent 60%); }
 .library-hero::after { position: absolute; inset: 0; content: ""; opacity: .14; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; }
 .library-hero-content { position: relative; z-index: 1; width: min(1240px, calc(100% - 56px)); margin: 0 auto; padding: 90px 0 105px; }
@@ -280,13 +280,15 @@ img { display: block; max-width: 100%; }
 ===================================================== */
 .shelf-track { --visible-books: 7; }
 .shelf-book { isolation: isolate; }
-.shelf-book-thumb { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
-.shelf-book.has-cover .shelf-book-title { z-index: 1; bottom: 31px; min-height: 34px; font-size: clamp(8px, .75vw, 10px); line-height: 1.15; }
-.shelf-book-number { z-index: 2; top: 10px; padding: 2px 0; background: rgba(36,24,15,.34); }
-.shelf-book-status { z-index: 2; top: 30px; padding: 3px 1px; color: #fff1d2; background: rgba(36,24,15,.7); font-size: 6px; }
-.shelf-book-year { position: absolute; z-index: 2; right: 0; bottom: 7px; left: 0; color: #f3d9aa; font: 700 8px var(--lib-sans); letter-spacing: .12em; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.shelf-book-thumb { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .94; filter: saturate(.92) contrast(1.02); }
+.shelf-book::before { z-index: 1; }
+.shelf-book.has-cover .shelf-book-title { z-index: 3; bottom: 31px; min-height: 34px; font-size: clamp(8px, .75vw, 10px); line-height: 1.15; }
+.shelf-book-number { z-index: 4; top: 10px; padding: 2px 0; background: rgba(36,24,15,.34); }
+.shelf-book-status { z-index: 4; top: 30px; padding: 3px 1px; color: #fff1d2; background: rgba(36,24,15,.7); font-size: 6px; }
+.shelf-book-year { position: absolute; z-index: 4; right: 0; bottom: 7px; left: 0; color: #f3d9aa; font: 700 8px var(--lib-sans); letter-spacing: .12em; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
 .shelf-book.is-catalogued { outline: 1px solid rgba(126,91,55,.24); }
 .shelf-book.is-available { outline: 1px solid rgba(186,134,76,.7); }
+.shelf-book::after { z-index: 5; }
 .shelf-window { touch-action: pan-y; }
 .shelf-dot { cursor: pointer; }
 .shelf-dot:focus-visible { outline: 2px solid #8d5d38; outline-offset: 3px; }
@@ -541,3 +543,12 @@ img { display: block; max-width: 100%; }
     font-size: 14px;
   }
 }
+
+
+/* FIX 2027-01-01: cover artwork must sit above the book body background. */
+.shelf-book.has-cover { position: relative; isolation: isolate; background-color: var(--book-color, #51402d); background-image: none; }
+.shelf-book-thumb { position: absolute; z-index: 1 !important; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 1; visibility: visible; }
+.shelf-book::before { z-index: 2 !important; }
+.shelf-book.has-cover .shelf-book-title { z-index: 4 !important; }
+.shelf-book-number, .shelf-book-status, .shelf-book-year { z-index: 5 !important; }
+.shelf-book::after { z-index: 6 !important; }
