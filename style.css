@@ -52,7 +52,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 /* Hero */
 .hero { position: relative; min-height: min(840px, 100svh); min-height: max(700px, 100svh); display: flex; align-items: flex-end; overflow: hidden; color: #fff; background: #243b35; }
-.hero-backdrop { position: absolute; inset: 0; background-image: linear-gradient(90deg, rgba(10,25,22,.77) 0%, rgba(10,25,22,.42) 54%, rgba(10,25,22,.08) 100%), linear-gradient(0deg, rgba(9,24,21,.58), transparent 58%), url("image/zakat.jpg"); background-position: center; background-size: cover; transform: scale(1.015); }
+.hero-backdrop { position: absolute; inset: 0; background-image: linear-gradient(90deg, rgba(10,25,22,.77) 0%, rgba(10,25,22,.42) 54%, rgba(10,25,22,.08) 100%), linear-gradient(0deg, rgba(9,24,21,.58), transparent 58%), url("image/zakat.jpg"); background-position: center; background-size: cover; transform: none; }
 .hero-backdrop::after { content: ""; position: absolute; inset: 0; opacity: .18; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; pointer-events: none; }
 .hero-content { position: relative; z-index: 2; padding-top: 180px; padding-bottom: 58px; }
 .eyebrow { margin: 0 0 18px; font-size: 9px; font-weight: 700; letter-spacing: .2em; color: var(--orange); }
@@ -240,8 +240,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .noscript-note { position: fixed; z-index: 100; inset: auto 10px 10px; padding: 12px; color: #fff; background: #a43e2d; text-align: center; }
 
 /* Reveal animation */
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
-.reveal.is-visible { opacity: 1; transform: translateY(0); }
+.reveal { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+html.js-reveal-ready .reveal { opacity: 0; transform: translateY(22px); }
+html.js-reveal-ready .reveal.is-visible { opacity: 1; transform: translateY(0); }
 
 /* Responsive */
 @media (max-width: 1050px) {
@@ -1771,4 +1772,42 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .hero-particle,
   .hero-note { animation: none !important; }
   .main-nav, .main-nav.is-open { transition: none !important; }
+}
+
+
+/* =====================================================
+   ЩЭБ LINK + CHAT 228 CHRONICLE + TWO CITY DESTINATIONS
+===================================================== */
+.main-nav .library-nav-link { color: #efb58c; }
+.main-nav .library-nav-link span { margin-left: 4px; }
+.footer-library-link { color: #efb58c; font-size: 10px; white-space: nowrap; }
+.footer-library-link:hover { color: #fff; }
+
+.life-grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 930px; }
+.life-card-pending { cursor: default; }
+.life-card-pending:hover { transform: none; }
+.life-card-coming { display: inline-flex; margin-top: 16px; padding: 8px 11px; border: 1px solid rgba(255,255,255,.35); border-radius: 2px; color: rgba(255,255,255,.82); font-size: 8px; font-weight: 800; letter-spacing: .16em; }
+.life-card-pending .life-card-icon { opacity: .75; }
+
+.chat228-article .era-z-intro > p { max-width: 780px; }
+.chat228-article .era-z-events { margin-top: 24px; }
+.chat228-roster .era-z-event { background: rgba(255,255,255,.045); }
+.chat228-roster .era-z-event p { max-width: 100%; }
+.chat228-roster .era-z-event strong { color: #f0c49d; font-weight: 800; }
+.history-card--mesozoic.era-z-card { --history-accent: #d7dd9a; }
+.history-card--mesozoic.era-z-card .history-card-content { max-width: none; }
+.history-card--mesozoic.era-z-card .history-card-bottom { width: 100%; }
+
+@media (max-width: 760px) {
+  .life-grid-two { grid-template-columns: 1fr; max-width: none; }
+  .life-card-pending, .life-grid-two .life-card { min-height: 225px; }
+  .footer-main { flex-wrap: wrap; }
+  .footer-library-link { order: 4; width: 100%; }
+  .chat228-article .era-z-section { margin-bottom: 30px; }
+  .chat228-article .era-z-section-heading { align-items: flex-start; }
+  .chat228-article .era-z-copy p,
+  .chat228-article .era-z-event p { font-size: 12px; line-height: 1.82; }
+  .chat228-article .era-z-highlight { margin-left: 0; }
+  .chat228-article .era-z-events { margin-left: 0; }
+  .history-card--mesozoic.era-z-card { width: 100%; }
 }

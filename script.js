@@ -106,13 +106,34 @@ function normalizeNode(value) {
   return value;
 }
 
+function getSiteAssetBase() {
+  return window.__SHCHELKOVO_ASSET_BASE__ || new URL("./", document.baseURI).href;
+}
+
+function resolveSiteAsset(value) {
+  if (typeof value !== "string") return value;
+  const path = value.trim();
+  if (!path) return path;
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(path)) return path;
+  return new URL(path.replace(/^\.\//, ""), getSiteAssetBase()).href;
+}
+
 function fixImagePath(value) {
   if (typeof value !== "string") return value;
   const path = value.trim();
   if (!path) return path;
-  if (/^(?:[a-z][a-z0-9+.-]*:|\/|\.\/|\.\.\/)/i.test(path)) return path;
-  if (path.startsWith("image/")) return path;
-  return `image/${path}`;
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(path)) return path;
+  return resolveSiteAsset(path.startsWith("image/") ? path : `image/${path}`);
+}
+
+function resolveStaticImagePaths() {
+  // Статические HTML-картинки переводим на правильный корень проекта.
+  $$('img[src]').forEach((image) => {
+    const source = image.getAttribute("src") || "";
+    if (/^(?:image\/|\.\/image\/)/i.test(source)) {
+      image.src = resolveSiteAsset(source.replace(/^\.\//, ""));
+    }
+  });
 }
 
 function normalizeSiteData(raw) {
@@ -131,7 +152,11 @@ function normalizeSiteData(raw) {
 }
 
 async function loadSiteData() {
-  const candidates = ["api/site-data", "data/site-data.json"];
+  const candidates = [
+    new URL("api/site-data", document.baseURI).href,
+    new URL("data/site-data.json", getSiteAssetBase()).href,
+    new URL("site-data.json", getSiteAssetBase()).href,
+  ];
   for (const candidate of candidates) {
     try {
       const url = new URL(candidate, document.baseURI);
@@ -189,7 +214,7 @@ function renderLeaders(leaders = []) {
     const card = createElement("article", "hero-card");
     const visual = createElement("div", "hero-card-visual");
     const image = createElement("img", "hero-image");
-    image.src = person.image || "";
+    image.src = resolveSiteAsset(person.image || "image/hero1.jpg");
     image.alt = person.name
       ? `Портрет: ${person.name}`
       : "Портрет участника городского сообщества";
@@ -245,7 +270,7 @@ function renderPresident(president = {}) {
     description.textContent = president.description;
   }
   if (image && president.image) {
-    image.src = president.image;
+    image.src = resolveSiteAsset(president.image);
     image.alt = `Портрет: ${president.name || "президент города"}`;
   }
 }
@@ -451,7 +476,7 @@ function setupBrandLogos() {
 
     image.addEventListener("error", () => {
       if (nextAlternative < alternatives.length) {
-        image.src = new URL(alternatives[nextAlternative++], document.baseURI).href;
+        image.src = resolveSiteAsset(alternatives[nextAlternative++]);
       } else {
         image.classList.add("brand-logo-unavailable");
         image.alt = "Логотип Щёлково";
@@ -539,6 +564,7 @@ function setupMobileNavigation() {
 ===================================================== */
 function setupReveal() {
   const elements = $$(".reveal");
+  document.documentElement.classList.add("js-reveal-ready");
   if (!("IntersectionObserver" in window)) {
     elements.forEach((element) => element.classList.add("is-visible"));
     return;
@@ -1381,6 +1407,7 @@ async function setupEggExperience() {
    13. ЗАПУСК
 ===================================================== */
 async function init() {
+  resolveStaticImagePaths();
   const year = $("#currentYear");
   if (year) year.textContent = String(new Date().getFullYear());
 
@@ -1417,4 +1444,8 @@ async function init() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", init);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init, { once: true });
+} else {
+  init();
+}
